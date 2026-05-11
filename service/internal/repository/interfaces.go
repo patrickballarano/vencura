@@ -6,7 +6,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/vencura/vencura/service/internal/domain"
+	"github.com/patrickballarano/vencura/service/internal/domain"
 )
 
 // UserRepo persists users. Email uniqueness is enforced at the DB level;

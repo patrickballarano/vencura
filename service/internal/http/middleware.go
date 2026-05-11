@@ -13,8 +13,8 @@ import (
 	"github.com/go-chi/chi/v5/middleware"
 	"github.com/google/uuid"
 
-	"github.com/vencura/vencura/service/internal/auth"
-	"github.com/vencura/vencura/service/internal/repository"
+	"github.com/patrickballarano/vencura/service/internal/auth"
+	"github.com/patrickballarano/vencura/service/internal/repository"
 )
 
 type ctxKey string

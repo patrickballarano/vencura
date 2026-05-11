@@ -7,8 +7,8 @@ import (
 	"context"
 	"time"
 
-	"github.com/vencura/vencura/service/internal/domain"
-	"github.com/vencura/vencura/service/internal/repository"
+	"github.com/patrickballarano/vencura/service/internal/domain"
+	"github.com/patrickballarano/vencura/service/internal/repository"
 )
 
 // Item is the public projection of a feed entry.

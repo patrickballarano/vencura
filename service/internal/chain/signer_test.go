@@ -9,7 +9,7 @@ import (
 	"github.com/ethereum/go-ethereum/core/types"
 	"github.com/stretchr/testify/require"
 
-	"github.com/vencura/vencura/service/internal/chain"
+	"github.com/patrickballarano/vencura/service/internal/chain"
 )
 
 func TestGenerateKey_Address(t *testing.T) {

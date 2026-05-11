@@ -19,8 +19,8 @@ import (
 	"github.com/ethereum/go-ethereum/ethclient"
 	"golang.org/x/time/rate"
 
-	"github.com/vencura/vencura/service/internal/chain"
-	"github.com/vencura/vencura/service/internal/chain/erc20"
+	"github.com/patrickballarano/vencura/service/internal/chain"
+	"github.com/patrickballarano/vencura/service/internal/chain/erc20"
 )
 
 // Client wraps an ethclient.Client with a rate limiter and implements chain.ChainClient.

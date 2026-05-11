@@ -9,9 +9,9 @@ import (
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
 
-	"github.com/vencura/vencura/service/internal/domain"
-	"github.com/vencura/vencura/service/internal/repository/sqlite"
-	"github.com/vencura/vencura/service/internal/repository/testdb"
+	"github.com/patrickballarano/vencura/service/internal/domain"
+	"github.com/patrickballarano/vencura/service/internal/repository/sqlite"
+	"github.com/patrickballarano/vencura/service/internal/repository/testdb"
 )
 
 // --- WalletRepo: SetPrimary / FindPrimary / CountByUser ---

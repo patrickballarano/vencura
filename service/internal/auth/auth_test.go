@@ -8,7 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 	"golang.org/x/crypto/bcrypt"
 
-	"github.com/vencura/vencura/service/internal/auth"
+	"github.com/patrickballarano/vencura/service/internal/auth"
 )
 
 func TestHasher_RoundTrip(t *testing.T) {

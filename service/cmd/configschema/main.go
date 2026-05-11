@@ -20,7 +20,7 @@ import (
 
 	"github.com/invopop/jsonschema"
 
-	"github.com/vencura/vencura/service/internal/config"
+	"github.com/patrickballarano/vencura/service/internal/config"
 )
 
 func main() {

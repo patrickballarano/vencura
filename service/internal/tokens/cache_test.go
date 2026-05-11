@@ -10,7 +10,7 @@ import (
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/stretchr/testify/require"
 
-	"github.com/vencura/vencura/service/internal/tokens"
+	"github.com/patrickballarano/vencura/service/internal/tokens"
 )
 
 type counting struct {

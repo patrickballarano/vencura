@@ -17,7 +17,7 @@ import (
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/stretchr/testify/require"
 
-	"github.com/vencura/vencura/service/internal/chain/ethereum"
+	"github.com/patrickballarano/vencura/service/internal/chain/ethereum"
 )
 
 func TestSepolia_BalanceNative(t *testing.T) {

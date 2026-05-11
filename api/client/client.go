@@ -12,7 +12,7 @@ import (
 	"strings"
 	"sync/atomic"
 
-	"github.com/vencura/vencura/api"
+	"github.com/patrickballarano/vencura/api"
 )
 
 // Client is the SDK entry point. One instance per app is enough; methods

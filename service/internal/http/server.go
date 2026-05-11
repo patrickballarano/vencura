@@ -21,15 +21,15 @@ import (
 
 	openapi_types "github.com/oapi-codegen/runtime/types"
 
-	"github.com/vencura/vencura/api"
-	"github.com/vencura/vencura/service/internal/chain"
-	"github.com/vencura/vencura/service/internal/domain"
-	"github.com/vencura/vencura/service/pkg/feed"
-	"github.com/vencura/vencura/service/pkg/friend"
-	"github.com/vencura/vencura/service/pkg/notification"
-	"github.com/vencura/vencura/service/pkg/tx"
-	"github.com/vencura/vencura/service/pkg/user"
-	"github.com/vencura/vencura/service/pkg/wallet"
+	"github.com/patrickballarano/vencura/api"
+	"github.com/patrickballarano/vencura/service/internal/chain"
+	"github.com/patrickballarano/vencura/service/internal/domain"
+	"github.com/patrickballarano/vencura/service/pkg/feed"
+	"github.com/patrickballarano/vencura/service/pkg/friend"
+	"github.com/patrickballarano/vencura/service/pkg/notification"
+	"github.com/patrickballarano/vencura/service/pkg/tx"
+	"github.com/patrickballarano/vencura/service/pkg/user"
+	"github.com/patrickballarano/vencura/service/pkg/wallet"
 )
 
 // validateMemo trims the memo, enforces the byte cap, and returns the cleaned

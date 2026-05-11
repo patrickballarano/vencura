@@ -7,7 +7,7 @@ import (
 
 	openapi_types "github.com/oapi-codegen/runtime/types"
 
-	"github.com/vencura/vencura/api"
+	"github.com/patrickballarano/vencura/api"
 )
 
 // SearchUser looks up another user by exact email. Excludes the caller.

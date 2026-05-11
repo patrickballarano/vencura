@@ -8,8 +8,8 @@ import (
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/stretchr/testify/require"
 
-	"github.com/vencura/vencura/service/internal/chain/mock"
-	venhttp "github.com/vencura/vencura/service/internal/http"
+	"github.com/patrickballarano/vencura/service/internal/chain/mock"
+	venhttp "github.com/patrickballarano/vencura/service/internal/http"
 )
 
 func TestParseDecimalAmount_Cases(t *testing.T) {

@@ -10,7 +10,7 @@ import (
 
 	"github.com/jmoiron/sqlx"
 
-	"github.com/vencura/vencura/service/internal/repository/sqlite"
+	"github.com/patrickballarano/vencura/service/internal/repository/sqlite"
 )
 
 // New returns an isolated in-memory SQLite DB with migrations applied.

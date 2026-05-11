@@ -6,7 +6,7 @@ import (
 	nethttp "net/http"
 	"time"
 
-	"github.com/vencura/vencura/service/pkg/notification"
+	"github.com/patrickballarano/vencura/service/pkg/notification"
 )
 
 // sseStream is the Server-Sent Events handler for /api/v1/notifications/stream.

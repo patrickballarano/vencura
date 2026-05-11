@@ -15,8 +15,8 @@ import (
 	ethtypes "github.com/ethereum/go-ethereum/core/types"
 	"github.com/stretchr/testify/require"
 
-	"github.com/vencura/vencura/api"
-	"github.com/vencura/vencura/service/internal/testharness"
+	"github.com/patrickballarano/vencura/api"
+	"github.com/patrickballarano/vencura/service/internal/testharness"
 )
 
 func TestFullFlow_RegisterCreateSendConfirm(t *testing.T) {

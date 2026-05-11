@@ -10,7 +10,7 @@ import (
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/stretchr/testify/require"
 
-	"github.com/vencura/vencura/service/internal/tokens/etherscan"
+	"github.com/patrickballarano/vencura/service/internal/tokens/etherscan"
 )
 
 // fixtureServer returns an httptest.Server that serves the given response

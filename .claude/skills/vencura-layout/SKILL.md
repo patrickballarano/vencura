@@ -13,7 +13,7 @@ The repo is **two Go modules**: `/api` for the OpenAPI contract + generated code
 
 ```
 api/                          ─── module #1 ───
-  go.mod                       module github.com/vencura/vencura/api
+  go.mod                       module github.com/patrickballarano/vencura/api
   openapi.yaml                 source of truth for every HTTP type + route
   api.gen.go                   GENERATED. Never edit by hand; `make generate` rewrites it
   cfg.yaml                     oapi-codegen config
@@ -26,7 +26,7 @@ api/                          ─── module #1 ───
     doc.go, README.md, client_test.go, example_test.go
 
 service/                      ─── module #2 ───
-  go.mod                       require github.com/vencura/vencura/api (replace → ../api)
+  go.mod                       require github.com/patrickballarano/vencura/api (replace → ../api)
   config.yaml                  committed runtime tuning (non-secrets); has $schema directive
   config-schema.json           GENERATED (via `make generate`) — IDE autocomplete for config.yaml
   cmd/

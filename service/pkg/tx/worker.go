@@ -10,10 +10,10 @@ import (
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/core/types"
 
-	"github.com/vencura/vencura/service/internal/chain"
-	"github.com/vencura/vencura/service/internal/domain"
-	"github.com/vencura/vencura/service/internal/repository"
-	"github.com/vencura/vencura/service/pkg/notification"
+	"github.com/patrickballarano/vencura/service/internal/chain"
+	"github.com/patrickballarano/vencura/service/internal/domain"
+	"github.com/patrickballarano/vencura/service/internal/repository"
+	"github.com/patrickballarano/vencura/service/pkg/notification"
 )
 
 // ConfirmationWorker polls pending transactions, calls WaitMined, and writes

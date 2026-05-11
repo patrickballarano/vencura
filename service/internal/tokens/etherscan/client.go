@@ -27,7 +27,7 @@ import (
 	"github.com/ethereum/go-ethereum/common"
 	"golang.org/x/time/rate"
 
-	"github.com/vencura/vencura/service/internal/tokens"
+	"github.com/patrickballarano/vencura/service/internal/tokens"
 )
 
 // Client is the HTTP-backed tokens.Detector.

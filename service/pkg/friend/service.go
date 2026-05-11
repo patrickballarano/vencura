@@ -23,9 +23,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/vencura/vencura/service/internal/domain"
-	"github.com/vencura/vencura/service/internal/repository"
-	"github.com/vencura/vencura/service/pkg/notification"
+	"github.com/patrickballarano/vencura/service/internal/domain"
+	"github.com/patrickballarano/vencura/service/internal/repository"
+	"github.com/patrickballarano/vencura/service/pkg/notification"
 )
 
 // Friend is the public projection returned to the SPA.

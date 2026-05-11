@@ -9,7 +9,7 @@ import (
 
 	"github.com/ethereum/go-ethereum/common"
 
-	"github.com/vencura/vencura/service/internal/chain"
+	"github.com/patrickballarano/vencura/service/internal/chain"
 )
 
 // ParseAmount parses a smallest-unit integer amount into *big.Int. Rejects

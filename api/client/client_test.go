@@ -15,7 +15,7 @@ import (
 	"testing"
 	"time"
 
-	vencura "github.com/vencura/vencura/api/client"
+	vencura "github.com/patrickballarano/vencura/api/client"
 )
 
 // ─── Auth ─────────────────────────────────────────────────────────────────

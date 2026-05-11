@@ -18,8 +18,8 @@ import (
 	ethtypes "github.com/ethereum/go-ethereum/core/types"
 	"github.com/stretchr/testify/require"
 
-	vencura "github.com/vencura/vencura/api/client"
-	"github.com/vencura/vencura/service/internal/testharness"
+	vencura "github.com/patrickballarano/vencura/api/client"
+	"github.com/patrickballarano/vencura/service/internal/testharness"
 )
 
 // TestSDK_FullFlow runs register → wallet → send-with-memo → WaitForTx →

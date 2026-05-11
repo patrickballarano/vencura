@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"net/http"
 
-	"github.com/vencura/vencura/api"
+	"github.com/patrickballarano/vencura/api"
 )
 
 // FeedOpts tunes GetFeed.

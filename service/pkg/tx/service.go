@@ -26,11 +26,11 @@ import (
 	"github.com/google/uuid"
 	"log/slog"
 
-	"github.com/vencura/vencura/service/internal/chain"
-	"github.com/vencura/vencura/service/internal/chain/erc20"
-	vencrypto "github.com/vencura/vencura/service/internal/crypto"
-	"github.com/vencura/vencura/service/internal/domain"
-	"github.com/vencura/vencura/service/internal/repository"
+	"github.com/patrickballarano/vencura/service/internal/chain"
+	"github.com/patrickballarano/vencura/service/internal/chain/erc20"
+	vencrypto "github.com/patrickballarano/vencura/service/internal/crypto"
+	"github.com/patrickballarano/vencura/service/internal/domain"
+	"github.com/patrickballarano/vencura/service/internal/repository"
 )
 
 // MaxMemoBytes is the per-tx memo size cap. Etherscan's UTF-8 input-data view

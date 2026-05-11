@@ -1,17 +1,17 @@
 # VenCura Go SDK
 
-Ergonomic Go client for the VenCura API. Wraps the OpenAPI-generated typed client (`github.com/vencura/vencura/api`) with auth handling, automatic token refresh, sentinel error mapping, an SSE consumer for the notification stream, and a `WaitForTx` polling helper for the sync-submit / async-confirm transaction lifecycle.
+Ergonomic Go client for the VenCura API. Wraps the OpenAPI-generated typed client (`github.com/patrickballarano/vencura/api`) with auth handling, automatic token refresh, sentinel error mapping, an SSE consumer for the notification stream, and a `WaitForTx` polling helper for the sync-submit / async-confirm transaction lifecycle.
 
 ## Install
 
 ```bash
-go get github.com/vencura/vencura/api@latest
+go get github.com/patrickballarano/vencura/api@latest
 ```
 
 Then import the SDK sub-package:
 
 ```go
-import vencura "github.com/vencura/vencura/api/client"
+import vencura "github.com/patrickballarano/vencura/api/client"
 ```
 
 ## Quick start
@@ -24,7 +24,7 @@ import (
     "fmt"
     "log"
 
-    vencura "github.com/vencura/vencura/api/client"
+    vencura "github.com/patrickballarano/vencura/api/client"
 )
 
 func main() {
@@ -196,4 +196,4 @@ Use **`api/client`** (this package) when:
 
 ## Examples
 
-See [`example_test.go`](./example_test.go) for runnable examples covering each major flow. They appear under "Examples" in `go doc github.com/vencura/vencura/api/client`.
+See [`example_test.go`](./example_test.go) for runnable examples covering each major flow. They appear under "Examples" in `go doc github.com/patrickballarano/vencura/api/client`.

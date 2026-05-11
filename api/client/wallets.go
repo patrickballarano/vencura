@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"net/http"
 
-	"github.com/vencura/vencura/api"
+	"github.com/patrickballarano/vencura/api"
 )
 
 // CreateWallet creates a new wallet for the authenticated user. Pass an

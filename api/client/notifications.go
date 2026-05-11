@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/vencura/vencura/api"
+	"github.com/patrickballarano/vencura/api"
 )
 
 // ListNotificationsOpts tunes ListNotifications.

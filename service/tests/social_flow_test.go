@@ -19,8 +19,8 @@ import (
 	openapi_types "github.com/oapi-codegen/runtime/types"
 	"github.com/stretchr/testify/require"
 
-	"github.com/vencura/vencura/api"
-	"github.com/vencura/vencura/service/internal/testharness"
+	"github.com/patrickballarano/vencura/api"
+	"github.com/patrickballarano/vencura/service/internal/testharness"
 )
 
 func TestFullFlow_SocialAndFeedAndSSE(t *testing.T) {

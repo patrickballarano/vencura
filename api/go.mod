@@ -1,7 +1,7 @@
 // API contract module: OpenAPI spec + generated Go types/server stubs/client.
 // Kept separate from the service module so the contract can be versioned and
 // consumed independently (e.g. by future SDKs or a frontend in another repo).
-module github.com/vencura/vencura/api
+module github.com/patrickballarano/vencura/api
 
 go 1.25.0
 

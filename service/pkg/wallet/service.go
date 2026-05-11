@@ -14,11 +14,11 @@ import (
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/google/uuid"
 
-	"github.com/vencura/vencura/service/internal/chain"
-	vencrypto "github.com/vencura/vencura/service/internal/crypto"
-	"github.com/vencura/vencura/service/internal/domain"
-	"github.com/vencura/vencura/service/internal/repository"
-	"github.com/vencura/vencura/service/internal/tokens"
+	"github.com/patrickballarano/vencura/service/internal/chain"
+	vencrypto "github.com/patrickballarano/vencura/service/internal/crypto"
+	"github.com/patrickballarano/vencura/service/internal/domain"
+	"github.com/patrickballarano/vencura/service/internal/repository"
+	"github.com/patrickballarano/vencura/service/internal/tokens"
 )
 
 type Service struct {

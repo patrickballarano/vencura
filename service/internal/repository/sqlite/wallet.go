@@ -7,7 +7,7 @@ import (
 
 	"github.com/jmoiron/sqlx"
 
-	"github.com/vencura/vencura/service/internal/domain"
+	"github.com/patrickballarano/vencura/service/internal/domain"
 )
 
 type WalletRepo struct{ db *sqlx.DB }

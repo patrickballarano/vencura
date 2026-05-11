@@ -9,7 +9,7 @@ import (
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/stretchr/testify/require"
 
-	"github.com/vencura/vencura/service/internal/chain/mock"
+	"github.com/patrickballarano/vencura/service/internal/chain/mock"
 )
 
 func TestMock_DefaultsAndSetters(t *testing.T) {

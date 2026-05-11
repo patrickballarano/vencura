@@ -137,7 +137,7 @@ The repo is split into **two Go modules** so the API contract can be versioned a
 
 ```
 api/                          ─── Go module #1: API contract ───
-  go.mod                       module github.com/vencura/vencura/api
+  go.mod                       module github.com/patrickballarano/vencura/api
   openapi.yaml                 source of truth for every HTTP type + route
   api.gen.go                   GENERATED — server stubs, request/response types, typed client
   cfg.yaml                     oapi-codegen config
@@ -145,8 +145,8 @@ api/                          ─── Go module #1: API contract ───
   tools.go                     pin oapi-codegen as a tool dependency
 
 service/                      ─── Go module #2: app + tests ───
-  go.mod                       module github.com/vencura/vencura/service
-                               (replace github.com/vencura/vencura/api => ../api)
+  go.mod                       module github.com/patrickballarano/vencura/service
+                               (replace github.com/patrickballarano/vencura/api => ../api)
   cmd/server/main.go           entrypoint, wire-up, graceful shutdown
   internal/                    common internals (only importable within service/...)
     auth/                      bcrypt + JWT
@@ -189,7 +189,7 @@ A few non-obvious choices:
 - **`service/pkg/*` holds the domain bounded contexts** — feed, friend, notification, tx, user, wallet, plus the embedded SPA at `pkg/web`. They live alongside `service/internal/` (not under it) because each one is a distinct app package with its own public surface, exported for use by the HTTP layer and by the testharness. `service/internal/` stays reserved for shared infrastructure that isn't itself a domain (auth, crypto, repos, chain client, migrations).
 - **`migrations` lives at `service/internal/storage/migrations/`** rather than at the module root. Migrations are a storage concern; grouping them under `internal/storage/` makes room for future siblings (object storage, caches, event log) without re-shuffling.
 - **`testharness` lives in `service/internal/`**, not at module root, because it's only meant to be consumed by the integration tests inside `service/tests/`. Keeping it `internal` blocks future external misuse.
-- **`/api` is a separate module with its own `go.mod`**. The `replace` directive in `service/go.mod` points at the local sibling for development; a downstream consumer (a CLI, a future SDK) would add `github.com/vencura/vencura/api` as a regular dependency once the module is published.
+- **`/api` is a separate module with its own `go.mod`**. The `replace` directive in `service/go.mod` points at the local sibling for development; a downstream consumer (a CLI, a future SDK) would add `github.com/patrickballarano/vencura/api` as a regular dependency once the module is published.
 
 ### Send-transaction flow
 
@@ -325,7 +325,7 @@ All non-auth routes require `Authorization: Bearer <access>`. Wallet-scoped rout
 For Go apps that want to talk to the API, the [`api/client`](api/client/) package wraps the OpenAPI-generated client with ergonomic auth handling, automatic token refresh on 401, sentinel errors that work with `errors.Is`, a polling helper for the sync-submit / async-confirm tx flow, and an SSE consumer for the notification stream.
 
 ```go
-import vencura "github.com/vencura/vencura/api/client"
+import vencura "github.com/patrickballarano/vencura/api/client"
 
 cli, _ := vencura.New("https://vencura.example.com/api/v1")
 _, _ = cli.Register(ctx, "alice@example.com", "password1234")
@@ -340,7 +340,7 @@ events, _ := cli.SubscribeNotifications(ctx, vencura.SubscribeOpts{})
 for ev := range events { /* typed payload per ev.Kind */ }
 ```
 
-Full reference + error handling notes + persisted-session pattern in [`api/client/README.md`](api/client/README.md). The package lives inside the `api` module (`github.com/vencura/vencura/api/client`), so consumers only need one `go get` to pull both the contract and the SDK.
+Full reference + error handling notes + persisted-session pattern in [`api/client/README.md`](api/client/README.md). The package lives inside the `api` module (`github.com/patrickballarano/vencura/api/client`), so consumers only need one `go get` to pull both the contract and the SDK.
 
 ### Transaction lifecycle
 

@@ -15,7 +15,7 @@ import (
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/core/types"
 
-	"github.com/vencura/vencura/service/internal/chain"
+	"github.com/patrickballarano/vencura/service/internal/chain"
 )
 
 // Client is the mock. The zero value works but returns errors for most ops;

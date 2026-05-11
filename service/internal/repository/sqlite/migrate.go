@@ -9,7 +9,7 @@ import (
 	"github.com/golang-migrate/migrate/v4/source/iofs"
 	"github.com/jmoiron/sqlx"
 
-	"github.com/vencura/vencura/service/internal/storage/migrations"
+	"github.com/patrickballarano/vencura/service/internal/storage/migrations"
 )
 
 // Migrate applies all pending up migrations. Idempotent: a no-op if the schema

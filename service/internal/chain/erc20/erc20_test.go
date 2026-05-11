@@ -7,7 +7,7 @@ import (
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/stretchr/testify/require"
 
-	"github.com/vencura/vencura/service/internal/chain/erc20"
+	"github.com/patrickballarano/vencura/service/internal/chain/erc20"
 )
 
 func TestTransferData_PrefixIsTransferSelector(t *testing.T) {

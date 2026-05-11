@@ -12,13 +12,13 @@ import (
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
 
-	"github.com/vencura/vencura/service/internal/chain/mock"
-	vencrypto "github.com/vencura/vencura/service/internal/crypto"
-	"github.com/vencura/vencura/service/internal/domain"
-	"github.com/vencura/vencura/service/internal/repository/sqlite"
-	"github.com/vencura/vencura/service/internal/repository/testdb"
-	"github.com/vencura/vencura/service/pkg/wallet"
-	"github.com/vencura/vencura/service/internal/tokens"
+	"github.com/patrickballarano/vencura/service/internal/chain/mock"
+	vencrypto "github.com/patrickballarano/vencura/service/internal/crypto"
+	"github.com/patrickballarano/vencura/service/internal/domain"
+	"github.com/patrickballarano/vencura/service/internal/repository/sqlite"
+	"github.com/patrickballarano/vencura/service/internal/repository/testdb"
+	"github.com/patrickballarano/vencura/service/pkg/wallet"
+	"github.com/patrickballarano/vencura/service/internal/tokens"
 )
 
 func newSvc(t *testing.T) (*wallet.Service, *mock.Client, string) {

@@ -13,7 +13,7 @@ import (
 	"fmt"
 	"log"
 
-	vencura "github.com/vencura/vencura/api/client"
+	vencura "github.com/patrickballarano/vencura/api/client"
 )
 
 // Example shows the smallest useful program: register, create a wallet,

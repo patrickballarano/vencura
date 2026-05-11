@@ -13,7 +13,7 @@
 //	    "fmt"
 //	    "log"
 //
-//	    vencura "github.com/vencura/vencura/api/client"
+//	    vencura "github.com/patrickballarano/vencura/api/client"
 //	)
 //
 //	func main() {

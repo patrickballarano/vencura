@@ -7,7 +7,7 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/vencura/vencura/api"
+	"github.com/patrickballarano/vencura/api"
 )
 
 // SendOpts describes a transfer. Amount is a decimal string in the token's
