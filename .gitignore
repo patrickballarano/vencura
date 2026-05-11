@@ -1,0 +1,39 @@
+# Build outputs
+/bin/
+/dist/
+/tmp/
+service/bin/
+service/dist/
+service/tmp/
+
+# SQLite (any module location)
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+
+# Environment files (.env.example is checked in)
+.env
+.env.*
+!.env.example
+service/.env
+service/.env.*
+!service/.env.example
+
+# Coverage
+coverage.out
+coverage.html
+service/coverage.out
+service/coverage.html
+
+# IDE / OS detritus
+.DS_Store
+.idea/
+.vscode/
+
+# Frontend tooling — not used today, kept for future bundler
+node_modules/
+service/web/dist/
+
+# Logs
+*.log

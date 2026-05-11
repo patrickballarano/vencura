@@ -1,0 +1,32 @@
+# flyctl launch added from .gitignore
+bin
+dist
+tmp
+**/*.db
+**/*.db-journal
+**/*.db-shm
+**/*.db-wal
+**/.env
+**/.env.*
+!**/.env.example
+**/coverage.out
+**/coverage.html
+**/.DS_Store
+**/.idea
+**/.vscode
+**/node_modules
+**/web/dist
+**/*.log
+
+# flyctl launch added from .idea/.gitignore
+# Default ignored files
+.idea/shelf
+.idea/workspace.xml
+# Editor-based HTTP Client requests
+.idea/httpRequests
+# Ignored default folder with query files
+.idea/queries
+# Datasource local storage ignored files
+.idea/dataSources
+.idea/dataSources.local.xml
+fly.toml

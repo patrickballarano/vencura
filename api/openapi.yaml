@@ -1,0 +1,846 @@
+openapi: 3.0.3
+info:
+  title: VenCura API
+  version: "1.0.0"
+  description: |
+    Custodial wallet API. Source of truth for the HTTP layer.
+    Server stubs and a typed Go client are generated from this spec via
+    `oapi-codegen` (run `make generate`).
+
+    The /notifications/stream endpoint is documented here for completeness
+    but its server-side implementation is hand-written (text/event-stream
+    streaming with a Flusher loop). All other endpoints are generated.
+
+servers:
+  - url: /api/v1
+
+security:
+  - bearerAuth: []
+
+# Operations under /auth/* and the health probes are public; they declare
+# `security: []` to opt out of the global bearer requirement.
+
+paths:
+
+  # =============================================================
+  # Auth
+  # =============================================================
+  /auth/register:
+    post:
+      operationId: registerUser
+      tags: [auth]
+      security: []
+      summary: Register a new user.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AuthReq" }
+      responses:
+        "201":
+          description: created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AuthResp" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "409": { $ref: "#/components/responses/Conflict" }
+
+  /auth/login:
+    post:
+      operationId: loginUser
+      tags: [auth]
+      security: []
+      summary: Exchange email + password for tokens.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AuthReq" }
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AuthResp" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+
+  /auth/refresh:
+    post:
+      operationId: refreshToken
+      tags: [auth]
+      security: []
+      summary: Issue a fresh access token from a refresh token.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RefreshReq" }
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RefreshResp" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+
+  # =============================================================
+  # Self / Users
+  # =============================================================
+  /me:
+    get:
+      operationId: getMe
+      tags: [users]
+      summary: Return the authenticated user's profile.
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [user]
+                properties:
+                  user: { $ref: "#/components/schemas/User" }
+
+  /users/search:
+    get:
+      operationId: searchUserByEmail
+      tags: [users]
+      summary: Exact-email user search (excludes self).
+      parameters:
+        - in: query
+          name: email
+          required: true
+          schema: { type: string, format: email }
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/User" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  # =============================================================
+  # Wallets
+  # =============================================================
+  /wallets:
+    get:
+      operationId: listWallets
+      tags: [wallets]
+      summary: List the caller's wallets.
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Wallet" }
+    post:
+      operationId: createWallet
+      tags: [wallets]
+      summary: Create a new wallet.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CreateWalletReq" }
+      responses:
+        "201":
+          description: created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Wallet" }
+
+  /wallets/{walletID}:
+    parameters:
+      - $ref: "#/components/parameters/WalletID"
+    get:
+      operationId: getWallet
+      tags: [wallets]
+      summary: Get one wallet by id.
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Wallet" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /wallets/{walletID}/balance:
+    parameters:
+      - $ref: "#/components/parameters/WalletID"
+    get:
+      operationId: getWalletBalance
+      tags: [wallets]
+      summary: Read native or ERC-20 balance.
+      parameters:
+        - in: query
+          name: token
+          schema: { type: string }
+          description: Optional ERC-20 contract address; omit for native ETH.
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Balance" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /wallets/{walletID}/tokens:
+    parameters:
+      - $ref: "#/components/parameters/WalletID"
+    get:
+      operationId: listWalletTokens
+      tags: [wallets]
+      summary: Auto-detected ERC-20 holdings for the wallet.
+      parameters:
+        - in: query
+          name: include_zero
+          schema: { type: boolean, default: false }
+        - in: query
+          name: refresh
+          description: Bypass the server-side TTL cache.
+          schema: { type: boolean, default: false }
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/DetectedTokenBalance" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /wallets/{walletID}/sign:
+    parameters:
+      - $ref: "#/components/parameters/WalletID"
+    post:
+      operationId: signMessage
+      tags: [wallets]
+      summary: EIP-191 message signature with the wallet's key.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SignReq" }
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SignResp" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /wallets/{walletID}/send:
+    parameters:
+      - $ref: "#/components/parameters/WalletID"
+    post:
+      operationId: sendTransaction
+      tags: [wallets]
+      summary: Sign + broadcast a tx to an arbitrary address.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SendReq" }
+      responses:
+        "202":
+          description: accepted (broadcast pending confirmation)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SendResp" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/UnprocessableEntity" }
+
+  /wallets/{walletID}/send-to-friend:
+    parameters:
+      - $ref: "#/components/parameters/WalletID"
+    post:
+      operationId: sendToFriend
+      tags: [wallets]
+      summary: Send to a friend's primary wallet.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SendToFriendReq" }
+      responses:
+        "202":
+          description: accepted
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SendResp" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/UnprocessableEntity" }
+
+  /wallets/{walletID}/internal-transfer:
+    parameters:
+      - $ref: "#/components/parameters/WalletID"
+    post:
+      operationId: internalTransfer
+      tags: [wallets]
+      summary: Move funds between two of the caller's own wallets (on-chain).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/InternalTransferReq" }
+      responses:
+        "202":
+          description: accepted
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SendResp" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/UnprocessableEntity" }
+
+  /wallets/{walletID}/primary:
+    parameters:
+      - $ref: "#/components/parameters/WalletID"
+    post:
+      operationId: setPrimaryWallet
+      tags: [wallets]
+      summary: Mark this wallet as the caller's primary.
+      responses:
+        "200":
+          description: ok
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /wallets/{walletID}/transactions:
+    parameters:
+      - $ref: "#/components/parameters/WalletID"
+    get:
+      operationId: listWalletTransactions
+      tags: [wallets]
+      summary: Wallet transaction history (newest first, cursor-paginated).
+      parameters:
+        - in: query
+          name: cursor
+          schema: { type: string }
+        - in: query
+          name: limit
+          schema: { type: integer, minimum: 1, maximum: 200 }
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TxHistoryPage" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  # =============================================================
+  # Transactions (single)
+  # =============================================================
+  /transactions/{hash}:
+    parameters:
+      - in: path
+        name: hash
+        required: true
+        schema: { type: string }
+    get:
+      operationId: getTransactionByHash
+      tags: [transactions]
+      summary: Look up a transaction by hash. Scoped to the caller.
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Tx" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  # =============================================================
+  # Friends
+  # =============================================================
+  /friends/requests:
+    post:
+      operationId: requestFriendship
+      tags: [friends]
+      summary: Send a friend request by email. Mutual pending auto-accepts.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/FriendRequestByEmail" }
+      responses:
+        "200":
+          description: auto-accepted (mutual pending request existed)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FriendshipStatus" }
+        "201":
+          description: pending (request created)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FriendshipStatus" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+    get:
+      operationId: listFriendRequests
+      tags: [friends]
+      parameters:
+        - in: query
+          name: direction
+          schema:
+            type: string
+            enum: [incoming, outgoing]
+            default: incoming
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/FriendRequest" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+
+  /friends/requests/{otherUserID}/accept:
+    parameters:
+      - $ref: "#/components/parameters/OtherUserID"
+    post:
+      operationId: acceptFriendRequest
+      tags: [friends]
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FriendshipStatus" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /friends/requests/{otherUserID}/decline:
+    parameters:
+      - $ref: "#/components/parameters/OtherUserID"
+    post:
+      operationId: declineFriendRequest
+      tags: [friends]
+      responses:
+        "204": { description: declined }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /friends/requests/{otherUserID}:
+    parameters:
+      - $ref: "#/components/parameters/OtherUserID"
+    delete:
+      operationId: cancelFriendRequest
+      tags: [friends]
+      responses:
+        "204": { description: cancelled }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /friends:
+    get:
+      operationId: listFriends
+      tags: [friends]
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Friend" }
+
+  /friends/{userID}:
+    parameters:
+      - in: path
+        name: userID
+        required: true
+        schema: { type: string }
+    delete:
+      operationId: unfriend
+      tags: [friends]
+      responses:
+        "204": { description: unfriended }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  # =============================================================
+  # Feed
+  # =============================================================
+  /feed:
+    get:
+      operationId: getFeed
+      tags: [feed]
+      summary: Aggregate of self + friends' confirmed transactions.
+      parameters:
+        - in: query
+          name: cursor
+          schema: { type: string }
+        - in: query
+          name: limit
+          schema: { type: integer, minimum: 1, maximum: 200 }
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FeedPage" }
+
+  # =============================================================
+  # Notifications (HTTP; the /stream endpoint is hand-written)
+  # =============================================================
+  /notifications:
+    get:
+      operationId: listNotifications
+      tags: [notifications]
+      parameters:
+        - in: query
+          name: cursor
+          schema: { type: string }
+        - in: query
+          name: limit
+          schema: { type: integer, minimum: 1, maximum: 200 }
+        - in: query
+          name: unread_only
+          schema: { type: boolean, default: false }
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/NotificationListPage" }
+
+  /notifications/read-all:
+    post:
+      operationId: markAllNotificationsRead
+      tags: [notifications]
+      responses:
+        "204": { description: ok }
+
+  /notifications/{id}/read:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema: { type: string }
+    post:
+      operationId: markNotificationRead
+      tags: [notifications]
+      responses:
+        "204": { description: ok }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  parameters:
+    WalletID:
+      in: path
+      name: walletID
+      required: true
+      schema: { type: string }
+    OtherUserID:
+      in: path
+      name: otherUserID
+      required: true
+      schema: { type: string }
+
+  responses:
+    BadRequest:
+      description: invalid input
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    Unauthorized:
+      description: missing or invalid credentials
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    Forbidden:
+      description: not allowed
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    NotFound:
+      description: not found
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    Conflict:
+      description: conflict
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    UnprocessableEntity:
+      description: unprocessable (e.g. chain rejected, friend has no wallet)
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string }
+
+    AuthReq:
+      type: object
+      required: [email, password]
+      properties:
+        email:    { type: string, format: email }
+        password: { type: string, minLength: 8 }
+
+    AuthResp:
+      type: object
+      required: [user, access, refresh]
+      properties:
+        user:    { $ref: "#/components/schemas/User" }
+        access:  { type: string }
+        refresh: { type: string }
+
+    RefreshReq:
+      type: object
+      required: [refresh]
+      properties:
+        refresh: { type: string }
+
+    RefreshResp:
+      type: object
+      required: [access]
+      properties:
+        access: { type: string }
+
+    User:
+      type: object
+      required: [id, email, created_at]
+      properties:
+        id:         { type: string }
+        email:      { type: string, format: email }
+        created_at: { type: string, format: date-time }
+
+    Wallet:
+      type: object
+      required: [id, name, address, is_primary, created_at]
+      properties:
+        id:         { type: string }
+        name:       { type: string }
+        address:    { type: string }
+        is_primary: { type: boolean }
+        created_at: { type: string, format: date-time }
+
+    CreateWalletReq:
+      type: object
+      properties:
+        name: { type: string }
+
+    Balance:
+      type: object
+      required: [amount, decimals, symbol]
+      properties:
+        amount:   { type: string, description: "Smallest-unit decimal string." }
+        decimals: { type: integer }
+        symbol:   { type: string }
+
+    DetectedTokenBalance:
+      type: object
+      required: [address, symbol, name, decimals, amount]
+      properties:
+        address:  { type: string }
+        symbol:   { type: string }
+        name:     { type: string }
+        decimals: { type: integer }
+        amount:   { type: string }
+
+    SignReq:
+      type: object
+      required: [message]
+      properties:
+        message: { type: string }
+
+    SignResp:
+      type: object
+      required: [signature, address]
+      properties:
+        signature: { type: string }
+        address:   { type: string }
+
+    Visibility:
+      type: string
+      enum: [public, friends, private]
+
+    Memo:
+      type: string
+      maxLength: 256
+      description: |
+        Optional UTF-8 note attached to the send. Capped at 256 bytes. When
+        possible, embedded directly in tx.Data on-chain (Etherscan's
+        "Input Data → View as UTF-8" surfaces it). For ERC-20 transfers, a
+        non-conformant token may revert on trailing bytes; the server
+        falls back to off-chain-only persistence in that case and reflects
+        the result via Tx.memo_on_chain.
+
+    SendReq:
+      type: object
+      required: [to, amount]
+      properties:
+        to:         { type: string }
+        amount:     { type: string, description: "Smallest unit (e.g. wei) or decimal (1.5)." }
+        token:      { type: string, nullable: true }
+        visibility: { $ref: "#/components/schemas/Visibility" }
+        memo:       { $ref: "#/components/schemas/Memo" }
+
+    SendToFriendReq:
+      type: object
+      required: [friend_user_id, amount]
+      properties:
+        friend_user_id: { type: string }
+        amount:         { type: string }
+        token:          { type: string, nullable: true }
+        visibility:     { $ref: "#/components/schemas/Visibility" }
+        memo:           { $ref: "#/components/schemas/Memo" }
+
+    InternalTransferReq:
+      type: object
+      required: [to_wallet_id, amount]
+      properties:
+        to_wallet_id: { type: string }
+        amount:       { type: string }
+        token:        { type: string, nullable: true }
+        visibility:   { $ref: "#/components/schemas/Visibility" }
+        memo:         { $ref: "#/components/schemas/Memo" }
+
+    SendResp:
+      type: object
+      required: [tx_hash, status]
+      properties:
+        tx_hash: { type: string }
+        status:  { type: string }
+
+    Tx:
+      type: object
+      required: [id, wallet_id, hash, from, to, amount, kind, status, visibility, memo_on_chain, created_at]
+      properties:
+        id:            { type: string }
+        wallet_id:     { type: string }
+        hash:          { type: string }
+        from:          { type: string }
+        to:            { type: string }
+        amount:        { type: string }
+        token_address: { type: string, nullable: true }
+        kind:          { type: string }
+        status:        { type: string }
+        visibility:    { type: string }
+        block_number:  { type: integer, nullable: true }
+        gas_used:      { type: integer, nullable: true }
+        fee_wei:       { type: string,  nullable: true }
+        error:         { type: string,  nullable: true }
+        memo:          { type: string,  nullable: true }
+        memo_on_chain: { type: boolean, default: false }
+        created_at:    { type: string, format: date-time }
+        confirmed_at:  { type: string, format: date-time, nullable: true }
+
+    TxHistoryPage:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/Tx" }
+        next_cursor: { type: string }
+
+    FriendRequestByEmail:
+      type: object
+      required: [email]
+      properties:
+        email: { type: string, format: email }
+
+    FriendshipStatus:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [pending, accepted, declined]
+
+    FriendRequest:
+      type: object
+      required: [other_user_id, email, created_at]
+      properties:
+        other_user_id: { type: string }
+        email:         { type: string, format: email }
+        created_at:    { type: string, format: date-time }
+
+    Friend:
+      type: object
+      required: [user_id, email, since]
+      properties:
+        user_id:         { type: string }
+        email:           { type: string, format: email }
+        primary_address: { type: string, nullable: true }
+        since:           { type: string, format: date-time }
+
+    FeedItem:
+      type: object
+      required: [id, hash, wallet_id, actor_id, actor_email, from, to, amount, kind, status, visibility, memo_on_chain, created_at]
+      properties:
+        id:                { type: string }
+        hash:              { type: string }
+        wallet_id:         { type: string }
+        # wallet_name is the human-readable label of the source wallet (e.g.
+        # "savings"). Returned only when the actor is the viewing user — other
+        # users' wallet labels are an internal naming choice and shouldn't leak
+        # into feeds.
+        wallet_name:       { type: string, nullable: true }
+        actor_id:          { type: string }
+        actor_email:       { type: string, format: email }
+        from:              { type: string }
+        to:                { type: string }
+        recipient_user_id: { type: string, nullable: true }
+        recipient_email:   { type: string, format: email, nullable: true }
+        amount:            { type: string }
+        token_address:     { type: string, nullable: true }
+        kind:              { type: string }
+        status:            { type: string }
+        visibility:        { type: string }
+        block_number:      { type: integer, nullable: true }
+        memo:              { type: string,  nullable: true }
+        memo_on_chain:     { type: boolean, default: false }
+        created_at:        { type: string, format: date-time }
+        confirmed_at:      { type: string, format: date-time, nullable: true }
+
+    FeedPage:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/FeedItem" }
+        next_cursor: { type: string }
+
+    Notification:
+      type: object
+      required: [id, kind, payload, created_at]
+      properties:
+        id:         { type: string }
+        kind:       { type: string }
+        payload:    { type: string, description: "JSON blob whose shape varies by kind." }
+        read_at:    { type: string, format: date-time, nullable: true }
+        created_at: { type: string, format: date-time }
+
+    NotificationListPage:
+      type: object
+      required: [items, unread_count]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/Notification" }
+        next_cursor:  { type: string }
+        unread_count: { type: integer }

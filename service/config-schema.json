@@ -1,0 +1,161 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/vencura/vencura/service/internal/config/config",
+  "properties": {
+    "server": {
+      "properties": {
+        "listen_addr": {
+          "type": "string",
+          "description": "Address the HTTP server binds to",
+          "default": ":8080"
+        },
+        "cors_origins": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "description": "Allowed CORS origins; empty means same-origin only"
+        }
+      },
+      "additionalProperties": false,
+      "type": "object"
+    },
+    "log": {
+      "properties": {
+        "level": {
+          "type": "string",
+          "enum": [
+            "debug",
+            "info",
+            "warn",
+            "error"
+          ],
+          "description": "slog level",
+          "default": "info"
+        }
+      },
+      "additionalProperties": false,
+      "type": "object"
+    },
+    "database": {
+      "properties": {
+        "url": {
+          "type": "string",
+          "description": "SQLite DSN (modernc.org/sqlite syntax)",
+          "default": "file:vencura.db?_pragma=foreign_keys(1)\u0026_pragma=journal_mode(WAL)"
+        }
+      },
+      "additionalProperties": false,
+      "type": "object"
+    },
+    "chain": {
+      "properties": {
+        "infura_rpc_url": {
+          "type": "string",
+          "description": "Sepolia RPC endpoint (Infura/Alchemy/own node) — supply via VENCURA_CHAIN__INFURA_RPC_URL"
+        },
+        "rate_limit_rps": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Token-bucket rps cap on outbound RPC",
+          "default": 5
+        }
+      },
+      "additionalProperties": false,
+      "type": "object"
+    },
+    "crypto": {
+      "properties": {
+        "master_kek_b64": {
+          "type": "string",
+          "description": "Base64-encoded 32-byte master KEK — supply via VENCURA_CRYPTO__MASTER_KEK_B64. Generate with: openssl rand -base64 32"
+        }
+      },
+      "additionalProperties": false,
+      "type": "object"
+    },
+    "auth": {
+      "properties": {
+        "jwt_secret": {
+          "type": "string",
+          "description": "HMAC secret for JWT signing — supply via VENCURA_AUTH__JWT_SECRET (\u003e=32 chars)"
+        },
+        "access_ttl": {
+          "type": "string",
+          "description": "Access-token lifetime as a Go duration string; e.g. 15m or 1h30m",
+          "default": "15m"
+        },
+        "refresh_ttl": {
+          "type": "string",
+          "description": "Refresh-token lifetime as a Go duration string; e.g. 168h",
+          "default": "168h"
+        },
+        "bcrypt_cost": {
+          "type": "integer",
+          "maximum": 31,
+          "minimum": 4,
+          "description": "bcrypt cost (4-31)",
+          "default": 12
+        }
+      },
+      "additionalProperties": false,
+      "type": "object"
+    },
+    "tx": {
+      "properties": {
+        "drop_after": {
+          "type": "string",
+          "description": "Pending tx → dropped after this Go duration string; e.g. 15m",
+          "default": "15m"
+        },
+        "confirm_every": {
+          "type": "string",
+          "description": "ConfirmationWorker tick interval as a Go duration string; e.g. 5s",
+          "default": "5s"
+        }
+      },
+      "additionalProperties": false,
+      "type": "object"
+    },
+    "etherscan": {
+      "properties": {
+        "api_key": {
+          "type": "string",
+          "description": "Etherscan V2 API key (optional). Supply via VENCURA_ETHERSCAN__API_KEY. Without it ERC-20 detection is disabled and only ETH balance shows in the SPA"
+        },
+        "base_url": {
+          "type": "string",
+          "default": "https://api.etherscan.io/v2"
+        },
+        "chain_id": {
+          "type": "integer",
+          "description": "Etherscan chain id (Sepolia = 11155111)",
+          "default": 11155111
+        },
+        "rps": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Outbound rps cap on Etherscan calls",
+          "default": 5
+        }
+      },
+      "additionalProperties": false,
+      "type": "object"
+    },
+    "tokens": {
+      "properties": {
+        "cache_ttl": {
+          "type": "string",
+          "description": "How long detected tokens are cached server-side as a Go duration string; e.g. 5m",
+          "default": "5m"
+        }
+      },
+      "additionalProperties": false,
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "type": "object",
+  "title": "VenCura runtime config",
+  "description": "Layered config (defaults → config.yaml → env). Env-var convention: VENCURA_\u003cSECTION\u003e__\u003cFIELD\u003e, e.g. VENCURA_DATABASE__URL maps to Config.Database.URL. This file is generated from internal/config/config.go via `make generate`; do not hand-edit."
+}

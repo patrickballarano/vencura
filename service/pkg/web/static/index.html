@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#1f2937" />
+<title>VenCura</title>
+<link rel="stylesheet" href="app.css" />
+</head>
+<body>
+
+<!-- =========================================
+     AUTH VIEW (shown when logged-out)
+     ========================================= -->
+<section id="view-auth" class="auth-view">
+  <div class="auth-card">
+    <h1>VenCura</h1>
+    <p class="muted">Custodial wallet, with friends.</p>
+    <form id="form-login">
+      <input name="email" type="email" placeholder="email" autocomplete="email" required />
+      <input name="password" type="password" placeholder="password" autocomplete="current-password" required minlength="8" />
+      <div class="auth-actions">
+        <button type="submit">Log in</button>
+        <button type="button" id="btn-register">Register</button>
+      </div>
+    </form>
+    <p class="msg" id="auth-msg"></p>
+  </div>
+</section>
+
+<!-- =========================================
+     APP CHROME (shown when logged in)
+     ========================================= -->
+<div id="app-shell" class="hidden">
+
+  <header class="app-header">
+    <div class="brand">VenCura</div>
+    <div class="header-actions">
+      <button id="btn-bell" class="icon-btn" aria-label="Notifications">
+        <span class="bell-icon">🔔</span>
+        <span id="unread-count" class="badge hidden">0</span>
+      </button>
+      <span id="who" class="muted"></span>
+      <button id="btn-logout" class="text-btn">logout</button>
+    </div>
+  </header>
+
+  <div class="layout">
+
+    <!-- Desktop: left rail -->
+    <nav class="nav-rail" aria-label="Primary">
+      <button class="nav-item" data-view="feed">Feed</button>
+      <button class="nav-item" data-view="accounts">Accounts</button>
+      <button class="nav-item" data-view="send">Send</button>
+      <button class="nav-item" data-view="friends">
+        Friends <span class="badge nav-badge hidden" id="friends-badge-rail">0</span>
+      </button>
+    </nav>
+
+    <main class="content">
+
+      <!-- FEED -->
+      <section id="view-feed" class="view">
+        <h2>Feed</h2>
+        <div id="feed-empty" class="empty hidden">No activity yet — add a friend to see theirs here.</div>
+        <ul id="feed-list" class="feed-list"></ul>
+      </section>
+
+      <!-- ACCOUNTS -->
+      <section id="view-accounts" class="view hidden">
+        <h2>Accounts</h2>
+        <div class="row">
+          <label>
+            Wallet:
+            <select id="acc-select"></select>
+          </label>
+          <button id="btn-acc-create" class="text-btn">+ create wallet</button>
+          <button id="btn-acc-set-primary" class="text-btn hidden">★ set primary</button>
+        </div>
+        <p>
+          Address: <code id="acc-address"></code>
+          <button id="btn-acc-copy" class="text-btn">copy</button>
+          <span id="acc-primary-flag" class="badge primary-flag hidden">primary</span>
+        </p>
+        <div class="row">
+          <label>
+            Token:
+            <select id="acc-token-select"></select>
+          </label>
+          <label class="muted small">
+            <input type="checkbox" id="acc-show-zero" />
+            show empty balances
+          </label>
+          <button id="btn-acc-refresh-tokens" class="text-btn">refresh</button>
+        </div>
+        <p>Balance: <strong id="acc-balance">—</strong></p>
+
+        <h3>Sign message</h3>
+        <form id="form-sign" class="row">
+          <input name="message" placeholder="message" required />
+          <button>Sign</button>
+        </form>
+        <pre id="sign-out"></pre>
+
+        <h3>Move to your other wallet</h3>
+        <form id="form-internal" class="row">
+          <select name="to_wallet_id" required></select>
+          <select name="token" id="internal-token-select"></select>
+          <input name="amount" type="text" inputmode="decimal" placeholder="amount (e.g. 1.5)" required />
+          <input name="memo" type="text" maxlength="256" placeholder="memo (optional, ≤256B)" />
+          <select name="visibility">
+            <option value="private">private</option>
+            <option value="friends">friends</option>
+          </select>
+          <button>Transfer</button>
+        </form>
+
+        <h3>This wallet's history</h3>
+        <button id="btn-acc-refresh-history" class="text-btn">refresh</button>
+        <table class="tx-table">
+          <thead>
+            <tr><th>Hash</th><th>Kind</th><th>From</th><th>To</th><th>Amount</th><th>Memo</th><th>Status</th><th>Block</th></tr>
+          </thead>
+          <tbody id="acc-tx-tbody"></tbody>
+        </table>
+      </section>
+
+      <!-- SEND -->
+      <section id="view-send" class="view hidden">
+        <h2>Send</h2>
+        <form id="form-send" class="send-form">
+          <label>
+            From:
+            <select name="from_wallet_id" required></select>
+          </label>
+
+          <div class="tabs">
+            <button type="button" class="tab active" data-mode="friend">To friend</button>
+            <button type="button" class="tab" data-mode="address">To address</button>
+          </div>
+
+          <!-- Friend mode -->
+          <div class="send-mode" id="send-mode-friend">
+            <label>
+              Friend:
+              <select name="friend_user_id"></select>
+            </label>
+            <p id="send-friend-preview" class="muted small"></p>
+          </div>
+
+          <!-- Address mode -->
+          <div class="send-mode hidden" id="send-mode-address">
+            <input name="to" placeholder="0x recipient address" />
+          </div>
+
+          <label>
+            Token:
+            <select name="token" id="send-token-select"></select>
+          </label>
+          <input name="amount" type="text" inputmode="decimal" placeholder="amount (e.g. 1.5)" required />
+          <input name="memo" type="text" maxlength="256" placeholder="memo (optional, ≤256B)" />
+
+          <fieldset class="visibility">
+            <legend>Visibility</legend>
+            <label><input type="radio" name="visibility" value="friends" checked> Friends</label>
+            <label><input type="radio" name="visibility" value="private"> Private</label>
+            <label><input type="radio" name="visibility" value="public"> Public</label>
+          </fieldset>
+
+          <button type="submit">Send</button>
+          <p id="send-msg" class="msg"></p>
+        </form>
+      </section>
+
+      <!-- FRIENDS -->
+      <section id="view-friends" class="view hidden">
+        <h2>Friends</h2>
+
+        <h3>Find friends</h3>
+        <form id="form-find" class="row">
+          <input name="email" type="email" placeholder="email to search" required />
+          <button>Search</button>
+        </form>
+        <div id="find-result" class="muted"></div>
+
+        <h3>Incoming requests <span id="incoming-count" class="muted small"></span></h3>
+        <ul id="list-incoming" class="people-list"></ul>
+
+        <h3>Outgoing requests</h3>
+        <ul id="list-outgoing" class="people-list"></ul>
+
+        <h3>Your friends</h3>
+        <ul id="list-friends" class="people-list"></ul>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Mobile: bottom tab bar -->
+  <nav class="nav-bottom" aria-label="Primary mobile">
+    <button class="nav-item" data-view="feed">Feed</button>
+    <button class="nav-item" data-view="accounts">Accounts</button>
+    <button class="nav-item" data-view="send">Send</button>
+    <button class="nav-item" data-view="friends">
+      Friends <span class="badge nav-badge hidden" id="friends-badge-bottom">0</span>
+    </button>
+  </nav>
+
+  <!-- Bell dropdown -->
+  <div id="bell-dropdown" class="bell-dropdown hidden">
+    <div class="bell-header">
+      Notifications
+      <button id="btn-mark-all" class="text-btn">mark all read</button>
+    </div>
+    <ul id="notif-list"></ul>
+    <div id="notif-empty" class="empty muted">No notifications.</div>
+  </div>
+
+  <!-- Toast container -->
+  <div id="toast-container" aria-live="polite"></div>
+
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

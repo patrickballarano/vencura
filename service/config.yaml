@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=./config-schema.json
+#
+# VenCura runtime configuration. Layered: defaults (Go) → THIS file → env.
+# Secrets (master_kek_b64, jwt_secret, infura_rpc_url, etherscan.api_key)
+# are NOT in this file — set them via the VENCURA_-prefixed env-var
+# convention. See .env.example at the repo root for the full list.
+#
+# Editor autocomplete: VSCode (with the YAML extension) and JetBrains
+# IDEs read the $schema directive at the top of this file and surface
+# IntelliSense for every key plus warnings for typos. The schema itself
+# is generated from internal/config/config.go via `make generate`.
+
+server:
+  listen_addr: ":8080"
+  # cors_origins: [https://app.example.com]   # uncomment for cross-origin SPA
+
+log:
+  level: info
+
+chain:
+  rate_limit_rps: 5
+
+tx:
+  drop_after: 15m
+  confirm_every: 5s
+
+etherscan:
+  base_url: https://api.etherscan.io/v2
+  chain_id: 11155111   # Sepolia
+  rps: 5
+
+tokens:
+  cache_ttl: 5m

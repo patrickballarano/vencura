@@ -1,0 +1,65 @@
+# fly.toml — VenCura on Fly.io.
+#
+# Deployment guide (secrets, volumes, smoke checks): see fly.md.
+#
+# Conventions:
+#   - Migrations apply on startup from the embedded FS — no release_command needed.
+#   - SQLite lives on the persistent volume mounted at /data.
+#   - Config knobs that DON'T contain secrets live in [env] below; secrets
+#     (VENCURA_CRYPTO__MASTER_KEK_B64, VENCURA_AUTH__JWT_SECRET, VENCURA_CHAIN__INFURA_RPC_URL, VENCURA_ETHERSCAN__API_KEY) are set
+#     via `fly secrets set` and surface to the process as env vars.
+
+app = 'vencura-aged-butterfly-6182'
+primary_region = 'iad'
+
+[build]
+  dockerfile = 'Dockerfile'
+
+[env]
+  DATABASE_URL = 'file:/data/vencura.db?_pragma=foreign_keys(1)&_pragma=journal_mode(WAL)'
+  LISTEN_ADDR = ':8080'
+  LOG_LEVEL = 'info'
+  RATE_LIMIT_RPS = '5'
+  TX_CONFIRM_INTERVAL = '5s'
+  TX_DROP_AFTER = '15m'
+  # Etherscan V2 unified API (free signup). The API key itself is a secret.
+  ETHERSCAN_BASE_URL = 'https://api.etherscan.io/v2'
+  ETHERSCAN_CHAIN_ID = '11155111'  # Sepolia
+  ETHERSCAN_RPS = '5'
+  TOKEN_CACHE_TTL = '5m'
+
+[[mounts]]
+  source = 'vencura_data'
+  destination = '/data'
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  # Scale to zero when idle to stay within free-tier-style usage.
+  # Trade-off: the SSE notification stream + first-request latency cost a
+  # cold start (~1-2s). EventSource auto-reconnects after wake. See fly.md.
+  auto_stop_machines = true
+  auto_start_machines = true
+  min_machines_running = 0
+
+  [[http_service.checks]]
+    # Liveness: process is up and serving HTTP.
+    interval = '30s'
+    timeout = '5s'
+    grace_period = '10s'
+    method = 'GET'
+    path = '/healthz'
+
+  [[http_service.checks]]
+    # Readiness: DB + chain RPC reachable. Fails on Infura outage so Fly
+    # routes traffic to a healthy machine when scaled out.
+    interval = '30s'
+    timeout = '8s'
+    grace_period = '20s'
+    method = 'GET'
+    path = '/readyz'
+
+[[vm]]
+  size = 'shared-cpu-1x'
+  memory = '512mb'
+  cpus = 1

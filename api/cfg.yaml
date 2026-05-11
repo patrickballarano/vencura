@@ -1,0 +1,13 @@
+# oapi-codegen config — single config produces all four artifacts in one Go
+# file. Reproducible: a clean checkout + `make generate` yields no diff.
+package: api
+output: api.gen.go
+generate:
+  models: true
+  chi-server: true     # underlying transport mux
+  strict-server: true  # typed request/response objects on top
+  client: true
+  embedded-spec: true
+output-options:
+  skip-fmt: false
+  skip-prune: true
